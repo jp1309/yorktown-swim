@@ -102,3 +102,28 @@ for(const [short,full] of Object.entries(aliases)){
 assert.equal(run('searchKey("Joaquín Erráez")'),'joaquin erraez')
 assert.equal(run('searchKey("O’Reilly")'),'oreilly')
 console.log('Checked display names and legacy links for',Object.keys(aliases).length,'profiles.')
+
+// Check every leg after resolving roster variants. Two different relay teams
+// must never list the same swimmer in the same event at the same meet.
+const starts=new Set(), profiles=new Set()
+const normalize=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')
+for(const {n} of run('directory')){
+ const key=normalize(n)
+ assert(key&&!profiles.has(key),'Check athlete identity: '+n)
+ profiles.add(key)
+}
+for(const {m,e,names} of [...rows,...run('divers')]){
+ for(const name of names){
+  const key=[m,e,normalize(name)].join('/')
+  assert(!starts.has(key),'Duplicate appearance: '+key)
+  starts.add(key)
+ }
+}
+for(const [variant,n] of Object.entries(run('nameVariants'))){
+ const variantJS=JSON.stringify(variant),nameJS=JSON.stringify(n)
+ assert.equal(run('resolveName('+variantJS+')'),n)
+ assert(run('matchesName('+nameJS+',searchKey('+variantJS+'))'))
+ assert.equal(run('directory').filter(d=>d.n===n).length,1)
+ assert(!run('directory').some(d=>d.n===variant))
+}
+console.log('Checked',starts.size,'individual starts, relay legs and diving performances across',profiles.size,'profiles.')
