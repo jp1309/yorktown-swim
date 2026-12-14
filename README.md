@@ -40,3 +40,5 @@ Use the same short course dual-meet format. Edit the following arrays in index.h
 Use GitHub Pages with the main branch and the repository root as the publishing source. No build step is necessary. Only the HTML file is needed for the site to run. The verification script and this guide are for maintenance.
 
 The banner switches with the selected team. Both swimming images are original generated illustrations and neither depicts a team member. DM Sans and Barlow Condensed are embedded with their SIL Open Font License notices in the HTML source.
+
+The header uses the [Yorktown High School logo](https://yhs.apsva.us/wp-content/uploads/sites/41/2023/12/yorktown-logo.png) from the [school website](https://yhs.apsva.us/). Both teams use the same unmodified PNG. The browser tab shows the shield portion. This independent dashboard is not an official school publication.
