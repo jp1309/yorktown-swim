@@ -1,0 +1,89 @@
+/* Run with Node.js in the project folder. No network or dependencies. */
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import vm from 'node:vm'
+const html=readFileSync(new URL('./index.html',import.meta.url),'utf8')
+const js=html.match(/<script>([\s\S]*?)<\/script>/)[1]
+const node={setAttribute(){},innerHTML:''}
+const ctx=vm.createContext({window:{},document:{querySelector:()=>node,querySelectorAll:()=>[],addEventListener(){}},location:{hash:''},URLSearchParams})
+vm.runInContext(js,ctx)
+const run=s=>vm.runInContext(s,ctx)
+const {rows,meets,opponents}=run('({rows:data,meets,opponents})')
+const checkedScores=[[[119,167],[129,157]],[[142,144],[194,87]],[[122,164],[170,116]]]
+const official=[[[127,182],[136,178]],[[156,153],[211,99]],[[136,176],[185,124]]]
+const diving=[[[8,15],[7,21]],[[14,9],[17,12]],[[14,12],[15,8]]]
+const keys=new Set()
+for(const r of rows){
+ const key=[r.m,r.e,r.lane].join('/')
+ assert(!keys.has(key),key)
+ keys.add(key)
+ assert(meets[r.m]&&r.e>=1&&r.e<=24&&![9,10].includes(r.e))
+ assert(r.lane>=1&&r.lane<=8)
+ assert.equal(r.names.length,[1,2,17,18,23,24].includes(r.e)?4:1)
+ assert.equal(new Set(r.names).size,r.names.length)
+ for(const name of r.names)assert.match(name,/^[A-Za-z]+ [A-Z]\.( \(\d+\))?$/)
+ if(r.cs===null){
+  assert(['DQ','DNS','NS'].includes(r.time))
+  assert.equal(r.points,0)
+  assert.equal(r.place,null)
+ }else{
+  assert(r.cs>0&&r.place>=1&&r.place<=8)
+ }
+}
+const open=h=>{ctx.location.hash='#'+h;run('render()');assert(!/undefined|NaN|\[object Object\]/.test(node.innerHTML));return node.innerHTML}
+for(const [g,team] of ['Girls','Boys'].entries()){
+ open('team='+team)
+ const swimmers=run('people[g]')
+ for(const [m,meet] of meets.entries()){
+  const a=rows.filter(r=>r.g===g&&r.m===m)
+  const events=[...new Set(a.map(r=>r.e))]
+  assert.equal(events.length,11)
+  for(const e of events)assert(Number.isFinite(opponents[m][e]))
+  const total=Array.from(run('score('+m+',1)'))
+  if(checkedScores[m])assert.deepEqual(total,checkedScores[m][g])
+  const pair=Array.from(run('score('+m+',0)'))
+  const dives=Array.from(run('score('+m+',2)'))
+  assert.deepEqual(pair,official[m][g])
+  assert.deepEqual(dives,diving[m][g])
+  console.log(team,meet.name,pair.join(' - '),'Swim',total.join(' - '),'Dive',dives.join(' - '))
+  for(const [k,scope] of ['overall','swim','dive'].entries()){
+   const dashboard=open(new URLSearchParams({team,view:'Overview',scope}))
+   assert(dashboard.includes([pair,total,dives][k].join(' - '))||dashboard.includes('Yorktown '+[pair,total,dives][k][0]+', '+meet.name+' '+[pair,total,dives][k][1]))
+   if(k===0)assert(dashboard.includes(g?'2–1':'1–2'))
+   const view=open(new URLSearchParams({team,view:'Meets',scope,meet:meet.name}))
+   assert.equal((view.match(/class="resultTitle"/g)||[]).length,[12,11,1][k])
+   assert.equal(view.includes('Dive score'),k!==1)
+   assert.equal(view.includes('100 Butterfly'),k!==2)
+  }
+  for(const e of events){
+   const content=open(new URLSearchParams({team,view:'Meets',meet:meet.name,event:e}))
+   for(const r of a.filter(r=>r.e===e))assert(content.includes(r.time))
+   if(a.find(r=>r.e===e).relay)open(new URLSearchParams({team,view:'Relays',meet:meet.name,event:e}))
+   else open(new URLSearchParams({team,view:'Swimmers',event:e}))
+  }
+ }
+ for(const swimmer of swimmers){
+  const h=new URLSearchParams({team,view:'Swimmers',swimmer})
+  assert(open(h).includes(swimmer))
+  for(const r of rows.filter(t=>t.g===g&&t.names.includes(swimmer))){
+   if(!r.relay)h.set('event',r.e)
+   assert(open(h).includes(r.time))
+  }
+ }
+ const names=run('diveNames[g]')
+ for(const diver of names){
+  const card=open(new URLSearchParams({team,view:'Divers',diver,scope:'dive'}))
+  for(const d of run('diveRows').filter(r=>r.n===diver)){
+   assert.equal(d.points,[0,8,6,5,4,3,2,1,0][d.place])
+   assert(card.includes(d.mark.toFixed(2)))
+  }
+ }
+ assert(open(new URLSearchParams({team,view:'Divers'})).includes('Diving leaders'))
+ console.log(swimmers.length,'swimmers and',names.length,'diver profiles checked')
+}
+const svg=run('chart([{m:0,cs:6403,time:"1:04.03"},{m:1,cs:6395,time:"1:03.95"}])')
+const yy=[...svg.matchAll(/cy="([\d.]+)"/g)].map(a=>+a[1])
+assert(yy[0]>yy[1]&&yy[0]-yy[1]<6)
+assert.equal(run('clock("1:03.95")'),6395)
+assert.equal(run('clock("DQ")'),null)
+console.log('Verified',rows.length,'entries including',rows.filter(r=>r.relay).length,'relays.')
