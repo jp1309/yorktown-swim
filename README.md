@@ -21,7 +21,7 @@ The posted PDF results determine time, place, lane, points and relay order. The 
 - Each relay contributes to team totals once. Its four swimmers see a team time and leg order on their profiles. No split times are inferred.
 - Individual points exclude relays. DQ entries are displayed and excluded from time comparisons. Season leaders are the fastest valid individual times. Equal times share a rank in the event view.
 - Time changes compare consecutive valid swims for the same swimmer and event. They are calculated in hundredths of a second.
-- Profiles show a first name and one surname. Compound surnames stay together. Search accepts known spelling variants from the results and entry sheets. Elaine Komis and Laine Komis are separate pending confirmation. The profile count may therefore differ from the number of unique athletes.
+- Profiles show a first name and one surname. Compound surnames stay together. Search accepts known spelling variants from the results and entry sheets. The Elaine Komis profile provisionally includes the Marshall results listed as Laine Komis. Check the next roster and results for evidence that these names refer to one athlete or two. Preserve the original entries for future review.
 - Anyone with the public address can see the dashboard and the data in its source. A search indexing opt-out is included. Names and results are public.
 
 ## Adding a meet

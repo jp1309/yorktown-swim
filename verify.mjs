@@ -101,7 +101,7 @@ for(const [short,full] of Object.entries(aliases)){
 }
 assert.equal(run('searchKey("Joaquín Erráez")'),'joaquin erraez')
 assert.equal(run('searchKey("O’Reilly")'),'oreilly')
-console.log('Checked display names and legacy links for',Object.keys(aliases).length,'profiles.')
+console.log('Checked display names and legacy links for',new Set(Object.values(aliases)).size,'profiles.')
 
 // Check every leg after resolving roster variants. Two different relay teams
 // must never list the same swimmer in the same event at the same meet.
@@ -127,3 +127,17 @@ for(const [variant,n] of Object.entries(run('nameVariants'))){
  assert(!run('directory').some(d=>d.n===variant))
 }
 console.log('Checked',starts.size,'individual starts, relay legs and diving performances across',profiles.size,'profiles.')
+
+// Keep the provisional spelling merge reversible while protecting both meets.
+const komis=rows.filter(r=>r.m<=2&&r.names.includes('Elaine Komis'))
+assert.equal(komis.length,4)
+assert.equal(komis.filter(r=>r.relay).length,2)
+assert.equal(komis.filter(r=>!r.relay).map(r=>r.time).join(','),'1:12.56,1:16.93')
+assert.equal(komis.reduce((a,r)=>a+r.points,0),2)
+const profileFor=n=>open(new URLSearchParams({team:'Girls',view:'Swimmers',swimmer:n}))
+assert.equal(profileFor('Laine Komis'),profileFor('Elaine Komis'))
+assert.equal(profileFor('Laine K.'),profileFor('Elaine K.'))
+const dq=rows.filter(r=>r.m<=2&&r.time==='DQ')
+assert.equal(dq.filter(r=>!r.relay).length,4)
+assert.equal(dq.filter(r=>r.relay).length,4)
+console.log('Verified Komis profile, original links and disqualifications through Marshall.')

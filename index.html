@@ -155,7 +155,7 @@ const legacyNames={
  "Katherine M.": "Katherine McClellan",
  "Katherine S.": "Katherine Sullivan",
  "Kierstyn B.": "Kierstyn Bastuscheck",
- "Laine K.": "Laine Komis",
+ "Laine K.": "Elaine Komis",
  "Leila A.": "Leila Arena",
  "Lila S.": "Lila Sherman",
  "Lise S.": "Lise Sharma",
@@ -210,6 +210,7 @@ const legacyNames={
  "Reagan L.": "Reagan Lester"
 };
 const nameVariants={
+ "Laine Komis": "Elaine Komis",
  "Hailey DiVencenzo": "Hailey DiVincenzo",
  "Sam Varona": "Samuel Varona",
  "Vivian Fatorous": "Vivian Fatouros",
@@ -688,7 +689,7 @@ function render(){
  document.title=(page===1&&person>=0?people[g][person]+' · ':'')+teams[g]+' '+pages[page]+' | Yorktown Swim & Dive';
 }
 function openInfo(){
- $('#modal').innerHTML='<div class="heading"><h2 id="modal-title">Sources & scoring</h2><button class="close" aria-label="Close" id="close">'+icon('close')+'</button></div><div class="details"><b>Official team results</b><p>Girls and boys compete separately. Overall combines eight individual swims, three relays and one diving event per team. Only the combined score determines the meet record. The other views show subtotals. Yorktown is listed first.</p><h3>How points work</h3><p>At these dual meets, the first seven individual finishers earn 8, 6, 5, 4, 3, 2 and 1 points. This includes diving. Judges’ scores determine diving places. Relay places earn 10, 5 and 3 points, with at most two scoring relays per school. Scores here use the points on the final sheets.</p><h3>Swimming · Short course yards (SCY)</h3><p>Each relay counts once toward team wins and top-three finishes. A relay time covers all four legs. IM means individual medley. DQ means disqualified and carries no time or points here.</p><p>Season leaders use each swimmer’s fastest valid race in the same event. Time drops compare consecutive valid swims in seconds, excluding relays. The first mark is a baseline.</p><h3>Meet sheets</h3><p>'+meets.map((m,i)=>when(i,true)+' · '+m.name).join('<br>')+'</p><p>Final PDF results take precedence over entry lists. The Boys and Girls entry sheets help identify abbreviated relay names. Results are cross-checked manually as new meets are added.</p><h3>Athlete names</h3><p>Profiles show a first name and one surname. Compound surnames stay together. When spellings differ, the team roster guides the display name. You can also search for spelling variants found in the results. Elaine Komis and Laine Komis remain separate pending confirmation.</p><p>This is an independent community resource. Refer to the official meet sheet for corrections.</p></div>';
+ $('#modal').innerHTML='<div class="heading"><h2 id="modal-title">Sources & scoring</h2><button class="close" aria-label="Close" id="close">'+icon('close')+'</button></div><div class="details"><b>Official team results</b><p>Girls and boys compete separately. Overall combines eight individual swims, three relays and one diving event per team. Only the combined score determines the meet record. The other views show subtotals. Yorktown is listed first.</p><h3>How points work</h3><p>At these dual meets, the first seven individual finishers earn 8, 6, 5, 4, 3, 2 and 1 points. This includes diving. Judges’ scores determine diving places. Relay places earn 10, 5 and 3 points, with at most two scoring relays per school. Scores here use the points on the final sheets.</p><h3>Swimming · Short course yards (SCY)</h3><p>Each relay counts once toward team wins and top-three finishes. A relay time covers all four legs. IM means individual medley. DQ means disqualified and carries no time or points here.</p><p>Season leaders use each swimmer’s fastest valid race in the same event. Time drops compare consecutive valid swims in seconds, excluding relays. The first mark is a baseline.</p><h3>Meet sheets</h3><p>'+meets.map((m,i)=>when(i,true)+' · '+m.name).join('<br>')+'</p><p>Final PDF results take precedence over entry lists. The Boys and Girls entry sheets help identify abbreviated relay names. Results are cross-checked manually as new meets are added.</p><h3>Athlete names</h3><p>Profiles show a first name and one surname. Compound surnames stay together. When spellings differ, the team roster guides the display name. You can also search for spelling variants found in the results. The McLean and Marshall results for Elaine Komis and Laine Komis are provisionally grouped under Elaine Komis until a future meet confirms the roster spelling.</p><p>This is an independent community resource. Refer to the official meet sheet for corrections.</p></div>';
  $('#modal').showModal();
 }
 let timer;
