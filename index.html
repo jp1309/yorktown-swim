@@ -80,6 +80,8 @@ td:has(> .name) {min-width:8.5rem}
   .lineup {grid-template-columns:minmax(0,1fr)}
   .lineup .name {width:100%;max-width:100%}
 }
+footer .credit strong{color:var(--ink);white-space:nowrap}
+@media(max-width:720px){footer{flex-wrap:wrap}footer .credit{order:3;width:100%;padding-top:12px;border-top:1px solid var(--edge)}}
 </style>
 </head>
 <body>
@@ -99,7 +101,7 @@ td:has(> .name) {min-width:8.5rem}
 </section>
 <div class="toolbar"><div class="toggle" aria-label="Team" role="group"><button data-team="0">Girls</button><button data-team="1">Boys</button></div><div class="modes" id="modes" role="group" aria-label="Scoring view"><button data-mode="0">Overall <span>(Swim &amp; Dive)</span></button><button data-mode="1">Swimming only</button><button data-mode="2">Diving only</button></div><button id="help" class="quiet"></button></div>
 <div id="content" tabindex="-1"></div>
-<footer><span>Yorktown High School · Arlington, VA<br>Independent results dashboard</span><button class="text" id="notes">Sources &amp; scoring</button></footer>
+<footer><span>Yorktown High School · Arlington, VA<br>Independent results dashboard</span><span class="credit">Created by <strong>Juan Pablo Erráez</strong></span><button class="text" id="notes">Sources &amp; scoring</button></footer>
 </main>
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
 <div id="toast" role="status"></div>
