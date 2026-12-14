@@ -67,6 +67,18 @@ table{width:100%;border-collapse:collapse;font-size:.925rem;white-space:nowrap;t
   :focus-visible {outline-color:var(--blue)}
   .lookup:focus-within {box-shadow:0 0 0 3px var(--team-light)}
 }
+/* Allow longer family names to wrap in narrow tables and relay lists. */
+td .name {white-space:normal;max-width:14rem;line-height:1.3;overflow-wrap:anywhere}
+td:has(> .name) {min-width:8.5rem}
+.lineup .name {max-width:100%;flex:0 1 auto}
+#options button {text-align:left;line-height:1.3}
+#options small {flex:none}
+@media(max-width:720px){
+  td .name {max-width:9rem}
+  td:has(> .name) {min-width:7rem}
+  .lineup {grid-template-columns:minmax(0,1fr)}
+  .lineup .name {width:100%;max-width:100%}
+}
 </style>
 </head>
 <body>
@@ -94,6 +106,110 @@ table{width:100%;border-collapse:collapse;font-size:.925rem;white-space:nowrap;t
 <script>
 'use strict';
 // One row per Yorktown entry. Meet index, event number, lane, swimmers in order, time/status, place, points.
+const legacyNames={
+ "Abby T.": "Abby Taylor",
+ "Aidan S.": "Aidan Scanlan",
+ "Ainsley M.": "Ainsley Mace",
+ "Alex B.": "Alex Bristow",
+ "Amelia B.": "Amelia Brooks",
+ "Andrew F.": "Andrew Fay",
+ "Ashley P.": "Ashley Park",
+ "Ben V.": "Ben Van Duyn",
+ "Bibi S.": "Bibi Sonsiri",
+ "Billy H.": "Billy Hans",
+ "Blaise B.": "Blaise Bailey",
+ "Bobby O.": "Bobby Oremland",
+ "Brady D.": "Brady Dunn",
+ "Brendan F.": "Brendan Finnerty",
+ "Brennan G.": "Brennan Gyor",
+ "Candela G.": "Candela Gomez",
+ "Cole L.": "Cole Lodwig",
+ "Coltyn E.": "Coltyn Ellison",
+ "Connor L.": "Connor Lavin",
+ "Cooper H.": "Cooper Hayward",
+ "Elaine K.": "Elaine Komis",
+ "Elizabeth P.": "Elizabeth Pilot",
+ "Elliott O.": "Elliott O'Reilly",
+ "Emily B.": "Emily Belen",
+ "Emma M.": "Emma McDonald",
+ "Emmett C.": "Emmett Cocker",
+ "Gavin H.": "Gavin Heeb",
+ "George C.": "George Cocker",
+ "George S.": "George Sumner",
+ "Grace T.": "Grace Trimble",
+ "Grant N.": "Grant Nielsen",
+ "Hailey D.": "Hailey DiVencenzo",
+ "Hanna E.": "Hanna Endo",
+ "Henry H.": "Henry Hoelscher",
+ "Henry S. (1)": "Henry Smith",
+ "Henry S. (2)": "Henry Sumner",
+ "Issei E.": "Issei Endo",
+ "Jackie F.": "Jackie Furches",
+ "James G.": "James Gallagher",
+ "Javier M.": "Javier Miranda",
+ "Joaquin E.": "Joaquin Erraez",
+ "Joe D.": "Joe Dunn",
+ "John K.": "John Kress",
+ "Jude E.": "Jude Edwards",
+ "Katarina B.": "Katarina Biso-Aponte",
+ "Katherine M.": "Katherine McClellan",
+ "Katherine S.": "Katherine Sullivan",
+ "Kierstyn B.": "Kierstyn Bastuscheck",
+ "Laine K.": "Laine Komis",
+ "Leila A.": "Leila Arena",
+ "Lila S.": "Lila Sherman",
+ "Lise S.": "Lise Sharma",
+ "Loella V.": "Loella Vergara",
+ "Lorenzo H.": "Lorenzo Hardin",
+ "Maddox C.": "Maddox Cory",
+ "Marcos P.": "Marcos Perez",
+ "Mazen M.": "Mazen Mazen",
+ "McKenna F.": "McKenna Fredricks",
+ "Miles R.": "Miles Rubenstein",
+ "Mimi R.": "Mimi Riccio",
+ "Mitchell R.": "Mitchell Robinson",
+ "Natalie A.": "Natalie Anderson",
+ "Natalie C.": "Natalie Cravens",
+ "Nick C.": "Nick Clinger",
+ "Nick S.": "Nick Snow",
+ "Nicole N.": "Nicole Nyamgarav",
+ "Noa K.": "Noa Kammerman",
+ "Noah K.": "Noah Kline",
+ "Oliver B.": "Oliver Berecz",
+ "Oliver Y.": "Oliver Young",
+ "Reilly R.": "Reilly Rosenberger",
+ "Riley W.": "Riley Wishneff",
+ "Rose W.": "Rose Wetzonis",
+ "Ryan T.": "Ryan Tramonte",
+ "Sam M.": "Sam Moneymaker",
+ "Sam V.": "Sam Varona",
+ "Samantha H.": "Samantha Hobbs",
+ "Samson M.": "Samson Myers",
+ "Schuyler B.": "Schuyler Brenckle",
+ "Sean K.": "Sean Kohno",
+ "Sia N.": "Sia Nicholakos",
+ "Sophia A.": "Sophia Anderson",
+ "Sophia G.": "Sophia Ghosh",
+ "Stella F.": "Stella Fredricks",
+ "Taeryn G.": "Taeryn Graham",
+ "Tara B.": "Tara Barad",
+ "Teddy H.": "Teddy Hotra",
+ "Tia A.": "Tia Andersson",
+ "Tinsley B.": "Tinsley Bretzfield",
+ "Tyler G.": "Tyler Giese",
+ "Tyson W.": "Tyson Walker",
+ "Violet M.": "Violet Mullen",
+ "Vivian F.": "Vivian Fatouros",
+ "Walker M.": "Walker Moore",
+ "Zoe H.": "Zoe Hopkins",
+ "Cici Y.": "Cici Yen",
+ "Cate L.": "Cate Lawler",
+ "Grant M.": "Grant Mitchell",
+ "Henry W.": "Henry Whetham",
+ "Landon P.": "Landon Peduzzi",
+ "Reagan L.": "Reagan Lester"
+};
+const resolveName=n=>Object.hasOwn(legacyNames,n)?legacyNames[n]:n;
 const entries=[
 [0, 1, 1, ["Samson M.", "Gavin H.", "Brendan F.", "Teddy H."], "2:01.47", 7, 0],
 [0, 1, 3, ["Tyler G.", "Bobby O.", "Brady D.", "John K."], "1:48.78", 4, 0],
@@ -387,7 +503,7 @@ const when=(m,full=false)=>new Date(meets[m].date+'T12:00:00').toLocaleDateStrin
 const clock=s=>{if(!/^(\d+:)?\d{1,2}\.\d\d$/.test(s))return null;let t=s.split(':');return +(t.length>1?t[0]:0)*6000+Number(t.at(-1).replace('.',''))};
 const rank=n=>n?n+(['th','st','nd','rd'][n]||'th'):'·';
 const compare=(a,b)=>(a.cs??Infinity)-(b.cs??Infinity)||a.m-b.m||a.lane-b.lane;
-const data=entries.map(([m,e,lane,names,time,place,points])=>({m,e,lane,names,time,place,points,g:e%2,relay:names.length===4,cs:clock(time)}));
+const data=entries.map(([m,e,lane,names,time,place,points])=>({m,e,lane,names:names.map(resolveName),time,place,points,g:e%2,relay:names.length===4,cs:clock(time)}));
 const people=teams.map((_,g)=>uniq(data.filter(r=>r.g===g).flatMap(r=>r.names)).sort((a,b)=>a.localeCompare(b)));
 
 let g,page,meet,event,person,rows,singles,relays,ids,sortKey,asc,filter,activeIndex=-1;
@@ -419,7 +535,7 @@ const diveEntries=[
  [2,10,'Cici Y.',239.60,1,8],[2,10,'Cate L.',199,2,6]
 ];
 const diveOpp=[{9:21,10:15},{9:12,10:9},{9:8,10:12}];
-const divers=diveEntries.map(([m,e,n,mark,place,points])=>({m,e,n,mark,place,points,g:e%2,names:[n]}));
+const divers=diveEntries.map(([m,e,n,mark,place,points])=>({m,e,n:resolveName(n),mark,place,points,g:e%2,names:[resolveName(n)]}));
 const diveNames=teams.map((_,t)=>uniq(divers.filter(d=>d.g===t).map(d=>d.n)).sort());
 const directory=[people,diveNames].flatMap((list,k)=>list.flatMap((p,g)=>p.map((n,i)=>({n,i,g,k})))).sort((a,b)=>a.n.localeCompare(b.n));
 const modes=['Overall (Swim & Dive)','Swimming only','Diving only'],scopeKeys=['overall','swim','dive'];
@@ -478,11 +594,12 @@ function overview(){
  const dropsCard='<section class="card">'+heading('Biggest time drops','Compared with the previous swim in the same event')+(drops.length?table(['Swimmer','Event','Time','Change'],drops.slice(0,5).map(([r,d])=>'<tr><td>'+nameBtn(r.names[0])+'</td><td class="multi">'+eventName(r.e)+'</td><td>'+r.time+'</td><td>'+diff(d,true)+'</td></tr>').join('')):'<p class="empty">No time drops yet.</p>')+'</section>';
  return stats(cards)+'<div class="grid"><div class="stack">'+results+(mode===0?seasonTable():'')+dropsCard+'</div><div class="stack">'+leadersCard+(mode===0?diveBoard():'')+'</div></div>';
 }
+const searchKey=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’.-]/g,'').trim();
 function roster(){
  const list=people[g].map((n,i)=>{let a=rows.filter(r=>r.names.includes(n)),b=a.filter(r=>!r.relay);return {n,i,meets:uniq(a.map(r=>r.m)).length,individual:b.length,relay:a.length-b,points:sum(b),wins:b.filter(r=>r.place===1).length}});
  const keys=['n','meets','individual','relay','wins','points'];
- let body=list.filter(t=>t.n.toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>(asc?1:-1)*(sortKey==='n'?a.n.localeCompare(b.n):a[sortKey]-b[sortKey])||a.n.localeCompare(b.n)).map(t=>'<tr><td>'+nameBtn(t.n)+'</td>'+keys.slice(1).map(k=>'<td>'+t[k]+'</td>').join('')+'</tr>').join('');
- if(!body)body='<tr><td colspan="6" class="empty" style="text-align:left">No matches on this team. Try another first name.</td></tr>';
+ let body=list.filter(t=>searchKey(t.n).includes(searchKey(filter))).sort((a,b)=>(asc?1:-1)*(sortKey==='n'?a.n.localeCompare(b.n):a[sortKey]-b[sortKey])||a.n.localeCompare(b.n)).map(t=>'<tr><td>'+nameBtn(t.n)+'</td>'+keys.slice(1).map(k=>'<td>'+t[k]+'</td>').join('')+'</tr>').join('');
+ if(!body)body='<tr><td colspan="6" class="empty" style="text-align:left">No matches on this team. Try a different name.</td></tr>';
  return table(['Swimmer','Meets','Individual','Relays','Ind. wins','Ind. points'].map((n,i)=>'<button data-sort="'+keys[i]+'">'+n+(sortKey===keys[i]?(asc?' ↑':' ↓'):'')+'</button>'),body);
 }
 function swimmers(){
@@ -539,10 +656,10 @@ function render(){
  g=Math.max(0,teams.indexOf(h.get('team')));page=Math.max(0,pages.indexOf(h.get('view')));
  meet=meets.findIndex(m=>m.name===h.get('meet'));if(page===2&&meet<0)meet=meets.length-1;
  rows=data.filter(r=>r.g===g);singles=rows.filter(t=>!t.relay);relays=rows.filter(t=>t.relay);ids=uniq(singles.map(r=>r.e));
- person=people[g].indexOf(h.get('swimmer'));
+ person=people[g].indexOf(resolveName(h.get('swimmer')));
  mode=Math.max(0,scopeKeys.indexOf(h.get('scope')));
  diveRows=divers.filter(r=>r.g===g);
- diver=diveNames[g].indexOf(h.get('diver'));
+ diver=diveNames[g].indexOf(resolveName(h.get('diver')));
  const allowed=page===1?singles:page===3?relays:mode===2?diveRows:mode===1?rows:rows.concat(diveRows);
  $('#modes').hidden=page!==0&&page!==2;
  all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.mode)===mode));
@@ -556,7 +673,7 @@ function render(){
  document.title=(page===1&&person>=0?people[g][person]+' · ':'')+teams[g]+' '+pages[page]+' | Yorktown Swim & Dive';
 }
 function openInfo(){
- $('#modal').innerHTML='<div class="heading"><h2 id="modal-title">Sources & scoring</h2><button class="close" aria-label="Close" id="close">'+icon('close')+'</button></div><div class="details"><b>Official team results</b><p>Girls and boys compete separately. Overall combines eight individual swims, three relays and one diving event per team. Only the combined score determines the meet record. The other views show subtotals. Yorktown is listed first.</p><h3>How points work</h3><p>At these dual meets, the first seven individual finishers earn 8, 6, 5, 4, 3, 2 and 1 points. This includes diving. Judges’ scores determine diving places. Relay places earn 10, 5 and 3 points, with at most two scoring relays per school. Scores here use the points on the final sheets.</p><h3>Swimming · Short course yards (SCY)</h3><p>Each relay counts once toward team wins and top-three finishes. A relay time covers all four legs. IM means individual medley. DQ means disqualified and carries no time or points here.</p><p>Season leaders use each swimmer’s fastest valid race in the same event. Time drops compare consecutive valid swims in seconds, excluding relays. The first mark is a baseline.</p><h3>Meet sheets</h3><p>'+meets.map((m,i)=>when(i,true)+' · '+m.name).join('<br>')+'</p><p>Final PDF results take precedence over entry lists. The Boys and Girls entry sheets help identify abbreviated relay names. Results are cross-checked manually as new meets are added.</p><h3>Athlete names</h3><p>First names and last initials are used for privacy. Numbers distinguish two athletes with the same label. Spelling variants were reconciled where supported by entries. Elaine K. and Laine K. remain separate pending confirmation.</p><p>This is an independent community resource. Refer to the official meet sheet for corrections.</p></div>';
+ $('#modal').innerHTML='<div class="heading"><h2 id="modal-title">Sources & scoring</h2><button class="close" aria-label="Close" id="close">'+icon('close')+'</button></div><div class="details"><b>Official team results</b><p>Girls and boys compete separately. Overall combines eight individual swims, three relays and one diving event per team. Only the combined score determines the meet record. The other views show subtotals. Yorktown is listed first.</p><h3>How points work</h3><p>At these dual meets, the first seven individual finishers earn 8, 6, 5, 4, 3, 2 and 1 points. This includes diving. Judges’ scores determine diving places. Relay places earn 10, 5 and 3 points, with at most two scoring relays per school. Scores here use the points on the final sheets.</p><h3>Swimming · Short course yards (SCY)</h3><p>Each relay counts once toward team wins and top-three finishes. A relay time covers all four legs. IM means individual medley. DQ means disqualified and carries no time or points here.</p><p>Season leaders use each swimmer’s fastest valid race in the same event. Time drops compare consecutive valid swims in seconds, excluding relays. The first mark is a baseline.</p><h3>Meet sheets</h3><p>'+meets.map((m,i)=>when(i,true)+' · '+m.name).join('<br>')+'</p><p>Final PDF results take precedence over entry lists. The Boys and Girls entry sheets help identify abbreviated relay names. Results are cross-checked manually as new meets are added.</p><h3>Athlete names</h3><p>Profiles show a first name and one surname. Compound surnames stay together. Where spellings differ, team rosters help resolve them. Elaine Komis and Laine Komis remain separate pending confirmation.</p><p>This is an independent community resource. Refer to the official meet sheet for corrections.</p></div>';
  $('#modal').showModal();
 }
 let timer;
@@ -569,9 +686,9 @@ async function share(){
 const search=$('#search'),options=$('#options');
 function closeSearch(){options.hidden=true;search.setAttribute('aria-expanded','false');search.removeAttribute('aria-activedescendant');activeIndex=-1}
 function suggest(){
- let s=search.value.trim().toLowerCase();
- const found=directory.filter(({n})=>n.toLowerCase().includes(s));
- options.innerHTML=found.map(({g:t,n,i,k},j)=>'<button role="option" tabindex="-1" id="option'+j+'" data-'+(k?'diver':'person')+'="'+i+'" data-group="'+t+'">'+n+'<small>'+teams[t]+(k?' · Diving':' · Swimming')+'</small></button>').join('')||'<div class="empty">No matches. Try a first name.</div>';
+ let s=searchKey(search.value);
+ const found=directory.filter(({n})=>searchKey(n).includes(s));
+ options.innerHTML=found.map(({g:t,n,i,k},j)=>'<button role="option" tabindex="-1" id="option'+j+'" data-'+(k?'diver':'person')+'="'+i+'" data-group="'+t+'">'+n+'<small>'+teams[t]+(k?' · Diving':' · Swimming')+'</small></button>').join('')||'<div class="empty">No matches. Try a first or last name.</div>';
  options.hidden=false;search.setAttribute('aria-expanded','true');search.removeAttribute('aria-activedescendant');activeIndex=-1;options.scrollTop=0;
 }
 search.onfocus=suggest;search.oninput=suggest;search.onclick=()=>{if(options.hidden)suggest()};

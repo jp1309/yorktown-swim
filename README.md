@@ -21,8 +21,8 @@ The posted PDF results determine time, place, lane, points and relay order. The 
 - Each relay contributes to team totals once. Its four swimmers see a team time and leg order on their profiles. No split times are inferred.
 - Individual points exclude relays. DQ entries are displayed and excluded from time comparisons. Season leaders are the fastest valid individual times. Equal times share a rank in the event view.
 - Time changes compare consecutive valid swims for the same swimmer and event. They are calculated in hundredths of a second.
-- Labels show first name and surname initial. Two swimmers sharing the same label have a numeric suffix. Elaine K. and Laine K. are separate pending confirmation. The profile count may therefore differ from the number of unique athletes.
-- Anyone with the public address can see the dashboard and the data in its source. A search indexing opt-out is included. Abbreviations do not guarantee anonymity.
+- Profiles show a first name and one surname. Compound surnames stay together. Elaine Komis and Laine Komis are separate pending confirmation. The profile count may therefore differ from the number of unique athletes.
+- Anyone with the public address can see the dashboard and the data in its source. A search indexing opt-out is included. Names and results are public.
 
 ## Adding a meet
 
@@ -30,8 +30,8 @@ Use the same short course dual-meet format. Edit the following arrays in index.h
 
 1. Append the opponent name, ISO date and venue to `meets`. Give repeat opponents distinct labels for the URL.
 2. Append an object to `opponents` mapping event numbers to the opponent's published swimming points.
-3. Add a row per Yorktown start to `entries`. Fields are the zero-based meet index, event number, lane, abbreviated names in swim order, time or status, place and awarded points. Place is null for DQ. Record events 9 and 10 separately in `diveEntries` with meet index, event number, athlete label, dive score, place and team points. Add the opponent’s points by event to `diveOpp`. Keep subdivisions in hundredths, including trailing zeroes.
-4. Check names, relay substitutions and close finishes against the posted results. Use existing display labels for returning swimmers. Never paste whole spreadsheets or untrusted markup into the site.
+3. Add a row per Yorktown start to `entries`. Fields are the zero-based meet index, event number, lane, names in swim order, time or status, place and awarded points. Place is null for DQ. Record events 9 and 10 separately in `diveEntries` with meet index, event number, athlete label, dive score, place and team points. Add the opponent’s points by event to `diveOpp`. Keep subdivisions in hundredths, including trailing zeroes.
+4. Check names, relay substitutions and close finishes against the posted results. Use existing display names for returning swimmers. The legacyNames dictionary keeps earlier profile links and result rows working. Never paste whole spreadsheets or untrusted markup into the site.
 5. Add the swimming, diving and combined pairs to `checkedScores`, `diving` and `official` respectively in verify.mjs and run `node verify.mjs` with Node.js 18 or newer. Confirm each subtotal independently from the meet sheet.
 6. Commit the changes on the Pages branch. The dashboard is static and updates only when new results are added.
 

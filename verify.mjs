@@ -21,7 +21,7 @@ for(const r of rows){
  assert(r.lane>=1&&r.lane<=8)
  assert.equal(r.names.length,[1,2,17,18,23,24].includes(r.e)?4:1)
  assert.equal(new Set(r.names).size,r.names.length)
- for(const name of r.names)assert.match(name,/^[A-Za-z]+ [A-Z]\.( \(\d+\))?$/)
+ for(const name of r.names)assert.match(name,/^\p{L}+ (?:[\p{L}’'-]+ )*[\p{L}’'-]{2,}$/u)
  if(r.cs===null){
   assert(['DQ','DNS','NS'].includes(r.time))
   assert.equal(r.points,0)
@@ -87,3 +87,18 @@ assert(yy[0]>yy[1]&&yy[0]-yy[1]<6)
 assert.equal(run('clock("1:03.95")'),6395)
 assert.equal(run('clock("DQ")'),null)
 console.log('Verified',rows.length,'entries including',rows.filter(r=>r.relay).length,'relays.')
+
+const aliases=run('legacyNames')
+for(const [short,full] of Object.entries(aliases)){
+ const a=run('directory').filter(d=>d.n===full)
+ assert.equal(a.length,1,short)
+ const {g,k}=a[0]
+ const h=new URLSearchParams({team:g?'Boys':'Girls',view:k?'Divers':'Swimmers',[k?'diver':'swimmer']:short})
+ const legacy=open(h)
+ assert(legacy.includes(full+' · '),short)
+ h.set(k?'diver':'swimmer',full)
+ assert.equal(open(h),legacy)
+}
+assert.equal(run('searchKey("Joaquín Erráez")'),'joaquin erraez')
+assert.equal(run('searchKey("O’Reilly")'),'oreilly')
+console.log('Checked display names and legacy links for',Object.keys(aliases).length,'profiles.')
