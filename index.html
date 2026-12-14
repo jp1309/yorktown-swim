@@ -612,7 +612,7 @@ for(const [alias,n] of Object.entries(nameVariants)){
 }
 const matchesName=(n,q)=>searchKey(n).includes(q)||(searchAliases.get(n)||[]).some(a=>a.includes(q));
 function roster(){
- const list=people[g].map((n,i)=>{let a=rows.filter(r=>r.names.includes(n)),b=a.filter(r=>!r.relay);return {n,i,meets:uniq(a.map(r=>r.m)).length,individual:b.length,relay:a.length-b,points:sum(b),wins:b.filter(r=>r.place===1).length}});
+ const list=people[g].map((n,i)=>{let a=rows.filter(r=>r.names.includes(n)),b=a.filter(r=>!r.relay);return {n,i,meets:uniq(a.map(r=>r.m)).length,individual:b.length,relay:a.length-b.length,points:sum(b),wins:b.filter(r=>r.place===1).length}});
  const keys=['n','meets','individual','relay','wins','points'];
  let body=list.filter(t=>matchesName(t.n,searchKey(filter))).sort((a,b)=>(asc?1:-1)*(sortKey==='n'?a.n.localeCompare(b.n):a[sortKey]-b[sortKey])||a.n.localeCompare(b.n)).map(t=>'<tr><td>'+nameBtn(t.n)+'</td>'+keys.slice(1).map(k=>'<td>'+t[k]+'</td>').join('')+'</tr>').join('');
  if(!body)body='<tr><td colspan="6" class="empty" style="text-align:left">No matches on this team. Try a different name.</td></tr>';

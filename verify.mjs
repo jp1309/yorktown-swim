@@ -141,3 +141,33 @@ const dq=rows.filter(r=>r.m<=2&&r.time==='DQ')
 assert.equal(dq.filter(r=>!r.relay).length,4)
 assert.equal(dq.filter(r=>r.relay).length,4)
 console.log('Verified Komis profile, original links and disqualifications through Marshall.')
+
+// Visit the unfiltered swimmer tables, not just profiles and event rankings.
+for(const [g,team] of ['Girls','Boys'].entries()){
+ const page=open(new URLSearchParams({team,view:'Swimmers'}))
+ const teamRows=rows.filter(r=>r.g===g)
+ const expected=new Map()
+ for(const r of teamRows) for(const n of r.names){
+  if(!expected.has(n))expected.set(n,[0,0])
+  expected.get(n)[Number(r.names.length===4)]++
+ }
+ const checkTable=table=>{
+  const seen=new Set(),counts=[]
+  for(const row of table.matchAll(/<tr><td><button [^>]+>([^<]+)<\/button><\/td><td>\d+<\/td><td>(\d+)<\/td><td>(\d+)<\/td>/g)){
+   const [,name,individual,relay]=row
+   assert(!seen.has(name))
+   seen.add(name)
+   assert.deepEqual([+individual,+relay],expected.get(name),name)
+   counts.push(+relay)
+  }
+  assert.equal(seen.size,expected.size)
+  assert.equal(counts.reduce((a,b)=>a+b,0),4*teamRows.filter(r=>r.relay).length)
+  return counts
+ }
+ const counts=checkTable(page)
+ for(const direction of [1,-1]){
+  const sorted=checkTable(run("sortKey='relay';asc="+(direction===1)+";roster()"))
+  assert.deepEqual(sorted,counts.slice().sort((a,b)=>direction*(a-b)))
+ }
+ console.log(team,counts.length,'relay counts verified, including both sort orders.')
+}
